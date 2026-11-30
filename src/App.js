@@ -19,6 +19,14 @@ function App() {
 
         <main className="flex-1 p-6">
           <h2 className="text-2xl font-bold">Our Foods</h2>
+          <div className="grid grid-cols-3 gap-6 mt-6">
+            <FoodCard name="Burger Pizza" price="29.99" />
+            <FoodCard name="Chicken Alfredo Pasta" price="19.99" />
+            <FoodCard name="Chicken Nuggets and Fries" price="14.99" />
+            <FoodCard name="Chicken Caesar Salad" price="12.99" />
+            <FoodCard name="Joojeh Kabab" price="9.99" />
+            <FoodCard name="Kabab Koobideh" price="14.99" />
+          </div>
         </main>
       </div>
     </div>
@@ -42,6 +50,19 @@ function Sidebar() {
         ))}
       </ul>
     </aside>
+  );
+}
+function FoodCard(props) {
+  return (
+    <div className="bg-white rounded-xl shadow-md p-4">
+      <div className="h-40 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
+        <span className="text-gray-500">Food Image</span>
+      </div>
+
+      <h3 className="text-lg font-bold">{props.name}</h3>
+
+      <p className="text-gray-500 mt-2">${props.price}</p>
+    </div>
   );
 }
 
