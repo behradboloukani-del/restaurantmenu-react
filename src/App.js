@@ -12,6 +12,7 @@ function Header() {
 }
 function App() {
   const [selectedCategory, setSelectedCategory] = useState("All Foods");
+  const [cart, setCart] = useState([]);
   const foods = [
     { name: "Burger Pizza", price: "29.99", category: "Fast Food" },
     { name: "Chicken Alfredo Pasta", price: "19.99", category: "Fast Food" },
@@ -31,7 +32,9 @@ function App() {
     { name: "Estanbuli Polo", price: "24.99", category: "Rice & Polo" },
     { name: "Zereshk Polo ba Morgh", price: "29.99", category: "Rice & Polo" },
   ];
-
+  const addToCart = (food) => {
+    setCart([...cart, food]);
+  };
   const filteredFoods =
     selectedCategory === "All Foods"
       ? foods
@@ -48,10 +51,16 @@ function App() {
 
         <main className="flex-1 p-6">
           <h2 className="text-2xl font-bold">Our Foods</h2>
+          <p className="mt-3 text-gray-600">Cart Items: {cart.length}</p>
 
           <div className="grid grid-cols-3 gap-6 mt-6">
             {filteredFoods.map((food) => (
-              <FoodCard key={food.name} name={food.name} price={food.price} />
+              <FoodCard
+                key={food.name}
+                name={food.name}
+                price={food.price}
+                onOrder={() => addToCart(food)}
+              />
             ))}
           </div>
         </main>
@@ -88,14 +97,23 @@ function Sidebar({ selectedCategory, setSelectedCategory }) {
 
 function FoodCard(props) {
   return (
-    <div className="bg-white rounded-xl shadow-md p-4">
-      <div className="h-40 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
+    <div className="bg-white rounded-xl shadow-md p-4 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+      <div className="h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
         <span className="text-gray-500">Food Image</span>
       </div>
 
-      <h3 className="text-lg font-bold">{props.name}</h3>
+      <h3 className="text-lg font-bold text-gray-800">{props.name}</h3>
 
-      <p className="text-gray-500 mt-2">${props.price}</p>
+      <div className="flex justify-between items-center mt-4">
+        <p className="text-green-600 font-bold">${props.price}</p>
+
+        <button
+          onClick={props.onOrder}
+          className="bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition"
+        >
+          Order
+        </button>
+      </div>
     </div>
   );
 }
