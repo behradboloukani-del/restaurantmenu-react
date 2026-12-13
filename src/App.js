@@ -33,8 +33,11 @@ function App() {
     { name: "Zereshk Polo ba Morgh", price: "29.99", category: "Rice & Polo" },
   ];
   const addToCart = (food) => {
-    setCart([...cart, food]);
+    setCart((previousCart) => [...previousCart, food]);
   };
+  const totalPrice = cart.reduce((total, food) => {
+    return total + Number(food.price);
+  }, 0);
   const filteredFoods =
     selectedCategory === "All Foods"
       ? foods
@@ -51,8 +54,24 @@ function App() {
 
         <main className="flex-1 p-6">
           <h2 className="text-2xl font-bold">Our Foods</h2>
-          <p className="mt-3 text-gray-600">Cart Items: {cart.length}</p>
 
+          <div className="bg-gray-100 p-5 rounded-xl mt-5 mb-6">
+            <h2 className="text-xl font-bold mb-3">Shopping Cart</h2>
+
+            {cart.map((food, index) => (
+              <div key={index} className="flex justify-between mt-2">
+                <span>{food.name}</span>
+                <span>${food.price}</span>
+              </div>
+            ))}
+
+            <div className="border-t border-gray-300 mt-4 pt-3">
+              <p className="font-bold text-lg">
+                Total: ${totalPrice.toFixed(2)}
+              </p>
+            </div>
+          </div>
+          <p className="mt-3 text-gray-600">Cart Items: {cart.length}</p>
           <div className="grid grid-cols-3 gap-6 mt-6">
             {filteredFoods.map((food) => (
               <FoodCard
