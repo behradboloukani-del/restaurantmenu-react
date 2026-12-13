@@ -19,13 +19,24 @@ function App() {
 
         <main className="flex-1 p-6">
           <h2 className="text-2xl font-bold">Our Foods</h2>
+
           <div className="grid grid-cols-3 gap-6 mt-6">
+            {/* Fast Food */}
             <FoodCard name="Burger Pizza" price="29.99" />
             <FoodCard name="Chicken Alfredo Pasta" price="19.99" />
             <FoodCard name="Chicken Nuggets and Fries" price="14.99" />
             <FoodCard name="Chicken Caesar Salad" price="12.99" />
+            <FoodCard name="Pepperoni Pizza" price="18.99" />
+            <FoodCard name="Cheese Burger" price="16.99" />
+
+            {/* Kebab */}
             <FoodCard name="Joojeh Kabab" price="9.99" />
             <FoodCard name="Kabab Koobideh" price="14.99" />
+            <FoodCard name="Shishlik Kabab" price="22.99" />
+
+            {/* Rice & Polo */}
+            <FoodCard name="Estanbuli Polo" price="24.99" />
+            <FoodCard name="Zereshk Polo ba Morgh" price="29.99" />
           </div>
         </main>
       </div>
