@@ -35,6 +35,11 @@ function App() {
   const addToCart = (food) => {
     setCart((previousCart) => [...previousCart, food]);
   };
+  const removeFromCart = (indexToRemove) => {
+    setCart((previousCart) =>
+      previousCart.filter((food, index) => index !== indexToRemove),
+    );
+  };
   const totalPrice = cart.reduce((total, food) => {
     return total + Number(food.price);
   }, 0);
@@ -59,9 +64,22 @@ function App() {
             <h2 className="text-xl font-bold mb-3">Shopping Cart</h2>
 
             {cart.map((food, index) => (
-              <div key={index} className="flex justify-between mt-2">
+              <div
+                key={index}
+                className="flex justify-between items-center mt-2"
+              >
                 <span>{food.name}</span>
-                <span>${food.price}</span>
+
+                <div className="flex items-center gap-4">
+                  <span>${food.price}</span>
+
+                  <button
+                    onClick={() => removeFromCart(index)}
+                    className="bg-red-600 text-white px-3 py-1 rounded-lg hover:bg-red-700"
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
             ))}
 
