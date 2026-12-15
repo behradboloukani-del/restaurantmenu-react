@@ -58,6 +58,9 @@ function App() {
         .filter((item) => item.quantity > 0),
     );
   };
+  const clearCart = () => {
+    setCart([]);
+  };
   const removeFromCart = (indexToRemove) => {
     setCart((previousCart) =>
       previousCart.filter((food, index) => index !== indexToRemove),
@@ -85,6 +88,12 @@ function App() {
 
           <div className="bg-gray-100 p-5 rounded-xl mt-5 mb-6">
             <h2 className="text-xl font-bold mb-3">Shopping Cart</h2>
+            <button
+              onClick={clearCart}
+              className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
+            >
+              Clear Cart
+            </button>
 
             {cart.map((food, index) => (
               <div
@@ -94,7 +103,9 @@ function App() {
                 <span>{food.name}</span>
 
                 <div className="flex items-center gap-3">
-                  <span>${food.price}</span>
+                  <span>
+                    ${(Number(food.price) * food.quantity).toFixed(2)}
+                  </span>
 
                   <button
                     onClick={() => updateQuantity(food.name, -1)}
