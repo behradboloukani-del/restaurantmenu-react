@@ -13,6 +13,7 @@ function Header() {
 function App() {
   const [selectedCategory, setSelectedCategory] = useState("All Foods");
   const [cart, setCart] = useState([]);
+  const [orderPlaced, setOrderPlaced] = useState(false);
   const foods = [
     { name: "Burger Pizza", price: "29.99", category: "Fast Food" },
     { name: "Chicken Alfredo Pasta", price: "19.99", category: "Fast Food" },
@@ -33,6 +34,7 @@ function App() {
     { name: "Zereshk Polo ba Morgh", price: "29.99", category: "Rice & Polo" },
   ];
   const addToCart = (food) => {
+    setOrderPlaced(false);
     const existingFood = cart.find((item) => item.name === food.name);
 
     if (existingFood) {
@@ -61,13 +63,24 @@ function App() {
   const clearCart = () => {
     setCart([]);
   };
-  const removeFromCart = (indexToRemove) => {
+  const checkout = () => {
+    if (cart.length === 0) {
+      return;
+    }
+
+    setOrderPlaced(true);
+    setCart([]);
+  };
+  const removeFromCart = (foodName) => {
     setCart((previousCart) =>
-      previousCart.filter((food, index) => index !== indexToRemove),
+      previousCart.filter((food) => food.name !== foodName),
     );
   };
   const totalPrice = cart.reduce((total, food) => {
     return total + Number(food.price) * food.quantity;
+  }, 0);
+  const totalItems = cart.reduce((total, food) => {
+    return total + food.quantity;
   }, 0);
   const filteredFoods =
     selectedCategory === "All Foods"
@@ -94,37 +107,64 @@ function App() {
             >
               Clear Cart
             </button>
+            <button
+              onClick={checkout}
+              disabled={cart.length === 0}
+              className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 disabled:bg-gray-400 ml-2"
+            >
+              Checkout
+            </button>
+            {orderPlaced && (
+              <p className="text-green-600 font-bold mt-3">
+                Order placed successfully!
+              </p>
+            )}
 
-            {cart.map((food, index) => (
-              <div
-                key={food.name}
-                className="flex justify-between items-center mt-3"
-              >
-                <span>{food.name}</span>
+            {cart.length === 0 ? (
+              <p className="text-gray-500 mt-3">Your cart is empty!</p>
+            ) : (
+              cart.map((food) => (
+                <div
+                  key={food.name}
+                  className="flex justify-between items-center mt-3"
+                >
+                  <div>
+                    <p className="font-semibold">{food.name}</p>
+                    <p className="text-sm text-gray-500">
+                      ${food.price} × {food.quantity}
+                    </p>
+                  </div>
 
-                <div className="flex items-center gap-3">
-                  <span>
-                    ${(Number(food.price) * food.quantity).toFixed(2)}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span>
+                      ${(Number(food.price) * food.quantity).toFixed(2)}
+                    </span>
 
-                  <button
-                    onClick={() => updateQuantity(food.name, -1)}
-                    className="bg-gray-300 px-3 py-1 rounded"
-                  >
-                    -
-                  </button>
+                    <button
+                      onClick={() => updateQuantity(food.name, -1)}
+                      className="bg-gray-300 px-3 py-1 rounded"
+                    >
+                      -
+                    </button>
 
-                  <span>{food.quantity}</span>
+                    <span>{food.quantity}</span>
 
-                  <button
-                    onClick={() => updateQuantity(food.name, 1)}
-                    className="bg-gray-300 px-3 py-1 rounded"
-                  >
-                    +
-                  </button>
+                    <button
+                      onClick={() => updateQuantity(food.name, 1)}
+                      className="bg-gray-300 px-3 py-1 rounded"
+                    >
+                      +
+                    </button>
+                    <button
+                      onClick={() => removeFromCart(food.name)}
+                      className="bg-red-500 text-white px-3 py-1 rounded"
+                    >
+                      Remove
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
 
             <div className="border-t border-gray-300 mt-4 pt-3">
               <p className="font-bold text-lg">
@@ -132,7 +172,7 @@ function App() {
               </p>
             </div>
           </div>
-          <p className="mt-3 text-gray-600">Cart Items: {cart.length}</p>
+          <p className="mt-3 text-gray-600">Cart Items: {totalItems}</p>
           <div className="grid grid-cols-3 gap-6 mt-6">
             {filteredFoods.map((food) => (
               <FoodCard
