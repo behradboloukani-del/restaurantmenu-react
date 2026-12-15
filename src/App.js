@@ -1,16 +1,40 @@
 import "./App.css";
 import { useState } from "react";
+import { Routes, Route, Link } from "react-router-dom";
 
 function Header() {
   return (
     <header className="bg-gray-900 text-white px-8 py-5">
       <h1 className="text-2xl font-bold">BL Restaurant</h1>
-
       <p className="text-gray-400">Good Food, Good Mood</p>
+
+      <nav className="flex gap-6 mt-4">
+        <Link to="/">Home</Link>
+        <Link to="/about">About Us</Link>
+        <Link to="/contact">Contact Us</Link>
+      </nav>
     </header>
   );
 }
-function App() {
+function About() {
+  return (
+    <div className="info-page">
+      <h2>About Us</h2>
+      <p>Welcome to BL Restaurant!</p>
+      <p>We serve delicious food with great quality.</p>
+    </div>
+  );
+}
+function Contact() {
+  return (
+    <div className="info-page">
+      <h2 className="text-2xl font-bold">Contact Us</h2>
+      <p className="mt-3">Email: contact@blrestaurant.com</p>
+      <p>Phone: 123-456-789</p>
+    </div>
+  );
+}
+function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState("All Foods");
   const [cart, setCart] = useState([]);
   const [orderPlaced, setOrderPlaced] = useState(false);
@@ -87,9 +111,7 @@ function App() {
       ? foods
       : foods.filter((food) => food.category === selectedCategory);
   return (
-    <div>
-      <Header />
-
+    <div className="menu-page">
       <div className="flex">
         <Sidebar
           selectedCategory={selectedCategory}
@@ -99,18 +121,15 @@ function App() {
         <main className="flex-1 p-6">
           <h2 className="text-2xl font-bold">Our Foods</h2>
 
-          <div className="bg-gray-100 p-5 rounded-xl mt-5 mb-6">
+          <div className="cart-box">
             <h2 className="text-xl font-bold mb-3">Shopping Cart</h2>
-            <button
-              onClick={clearCart}
-              className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
-            >
+            <button onClick={clearCart} className="clear-cart-btn">
               Clear Cart
             </button>
             <button
               onClick={checkout}
               disabled={cart.length === 0}
-              className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 disabled:bg-gray-400 ml-2"
+              className="checkout-btn"
             >
               Checkout
             </button>
@@ -193,9 +212,9 @@ function Sidebar({ selectedCategory, setSelectedCategory }) {
   const categories = ["All Foods", "Fast Food", "Kebab", "Rice & Polo"];
 
   return (
-    <aside className="w-64 bg-gray-100 p-5 min-h-screen">
+    <aside className="sidebar">
+      {" "}
       <h2 className="text-xl font-bold mb-5">Categories</h2>
-
       <ul className="space-y-3">
         {categories.map((category) => (
           <li
@@ -217,13 +236,12 @@ function Sidebar({ selectedCategory, setSelectedCategory }) {
 
 function FoodCard(props) {
   return (
-    <div className="bg-white rounded-xl shadow-md p-4 hover:shadow-xl hover:-translate-y-1 transition duration-300">
-      <div className="h-48 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
-        <span className="text-gray-500">Food Image</span>
+    <div className="food-card">
+      {" "}
+      <div className="food-image">
+        <span>Food Image</span>
       </div>
-
       <h3 className="text-lg font-bold text-gray-800">{props.name}</h3>
-
       <div className="flex justify-between items-center mt-4">
         <p className="text-green-600 font-bold">${props.price}</p>
 
@@ -237,5 +255,17 @@ function FoodCard(props) {
     </div>
   );
 }
+function App() {
+  return (
+    <>
+      <Header />
 
+      <Routes>
+        <Route path="/" element={<MenuPage />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+      </Routes>
+    </>
+  );
+}
 export default App;
