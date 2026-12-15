@@ -33,7 +33,30 @@ function App() {
     { name: "Zereshk Polo ba Morgh", price: "29.99", category: "Rice & Polo" },
   ];
   const addToCart = (food) => {
-    setCart((previousCart) => [...previousCart, food]);
+    const existingFood = cart.find((item) => item.name === food.name);
+
+    if (existingFood) {
+      setCart((previousCart) =>
+        previousCart.map((item) =>
+          item.name === food.name
+            ? { ...item, quantity: item.quantity + 1 }
+            : item,
+        ),
+      );
+    } else {
+      setCart((previousCart) => [...previousCart, { ...food, quantity: 1 }]);
+    }
+  };
+  const updateQuantity = (foodName, change) => {
+    setCart((previousCart) =>
+      previousCart
+        .map((item) =>
+          item.name === foodName
+            ? { ...item, quantity: item.quantity + change }
+            : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
   };
   const removeFromCart = (indexToRemove) => {
     setCart((previousCart) =>
@@ -41,7 +64,7 @@ function App() {
     );
   };
   const totalPrice = cart.reduce((total, food) => {
-    return total + Number(food.price);
+    return total + Number(food.price) * food.quantity;
   }, 0);
   const filteredFoods =
     selectedCategory === "All Foods"
@@ -65,19 +88,28 @@ function App() {
 
             {cart.map((food, index) => (
               <div
-                key={index}
-                className="flex justify-between items-center mt-2"
+                key={food.name}
+                className="flex justify-between items-center mt-3"
               >
                 <span>{food.name}</span>
 
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
                   <span>${food.price}</span>
 
                   <button
-                    onClick={() => removeFromCart(index)}
-                    className="bg-red-600 text-white px-3 py-1 rounded-lg hover:bg-red-700"
+                    onClick={() => updateQuantity(food.name, -1)}
+                    className="bg-gray-300 px-3 py-1 rounded"
                   >
-                    Remove
+                    -
+                  </button>
+
+                  <span>{food.quantity}</span>
+
+                  <button
+                    onClick={() => updateQuantity(food.name, 1)}
+                    className="bg-gray-300 px-3 py-1 rounded"
+                  >
+                    +
                   </button>
                 </div>
               </div>
