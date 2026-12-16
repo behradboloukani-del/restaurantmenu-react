@@ -1,5 +1,5 @@
 import "./App.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 
 function Header() {
@@ -38,25 +38,38 @@ function MenuPage() {
   const [selectedCategory, setSelectedCategory] = useState("All Foods");
   const [cart, setCart] = useState([]);
   const [orderPlaced, setOrderPlaced] = useState(false);
-  const foods = [
-    { name: "Burger Pizza", price: "29.99", category: "Fast Food" },
-    { name: "Chicken Alfredo Pasta", price: "19.99", category: "Fast Food" },
-    {
-      name: "Chicken Nuggets and Fries",
-      price: "14.99",
-      category: "Fast Food",
-    },
-    { name: "Chicken Caesar Salad", price: "12.99", category: "Fast Food" },
-    { name: "Pepperoni Pizza", price: "18.99", category: "Fast Food" },
-    { name: "Cheese Burger", price: "16.99", category: "Fast Food" },
+  const [foods, setFoods] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const fetchFoods = async () => {
+      try {
+        const response = await fetch("https://dummyjson.com/recipes?limit=12");
 
-    { name: "Joojeh Kabab", price: "9.99", category: "Kebab" },
-    { name: "Kabab Koobideh", price: "14.99", category: "Kebab" },
-    { name: "Shishlik Kabab", price: "22.99", category: "Kebab" },
+        if (!response.ok) {
+          throw new Error("Failed to fetch foods");
+        }
 
-    { name: "Estanbuli Polo", price: "24.99", category: "Rice & Polo" },
-    { name: "Zereshk Polo ba Morgh", price: "29.99", category: "Rice & Polo" },
-  ];
+        const data = await response.json();
+
+        const formattedFoods = data.recipes.map((recipe) => ({
+          id: recipe.id,
+          name: recipe.name,
+          image: recipe.image,
+          price: (10 + (recipe.id % 20)).toFixed(2),
+          category: "Fast Food",
+        }));
+
+        setFoods(formattedFoods);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFoods();
+  }, []);
   const addToCart = (food) => {
     setOrderPlaced(false);
     const existingFood = cart.find((item) => item.name === food.name);
@@ -192,16 +205,23 @@ function MenuPage() {
             </div>
           </div>
           <p className="mt-3 text-gray-600">Cart Items: {totalItems}</p>
-          <div className="grid grid-cols-3 gap-6 mt-6">
-            {filteredFoods.map((food) => (
-              <FoodCard
-                key={food.name}
-                name={food.name}
-                price={food.price}
-                onOrder={() => addToCart(food)}
-              />
-            ))}
-          </div>
+          {loading ? (
+            <p>Loading foods...</p>
+          ) : error ? (
+            <p className="text-red-500">{error}</p>
+          ) : (
+            <div className="grid grid-cols-3 gap-6 mt-6">
+              {filteredFoods.map((food) => (
+                <FoodCard
+                  key={food.id}
+                  name={food.name}
+                  price={food.price}
+                  image={food.image}
+                  onOrder={() => addToCart(food)}
+                />
+              ))}
+            </div>
+          )}
         </main>
       </div>
     </div>
@@ -239,7 +259,7 @@ function FoodCard(props) {
     <div className="food-card">
       {" "}
       <div className="food-image">
-        <span>Food Image</span>
+        <img src={props.image} alt={props.name} />
       </div>
       <h3 className="text-lg font-bold text-gray-800">{props.name}</h3>
       <div className="flex justify-between items-center mt-4">

@@ -288,3 +288,17 @@ button:disabled {
 .menu-page main > h2 {
   color: #d6ad55;
 }
+.food-image {
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.food-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
